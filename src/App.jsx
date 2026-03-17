@@ -5,6 +5,8 @@ import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import LessonPage from './pages/Lesson'
 import Progress from './pages/Progress'
+import Learn from './pages/Learn'
+import Callback from './pages/Callback'
 import OverlayPanel from './components/OverlayPanel'
 
 export default function App() {
@@ -24,8 +26,10 @@ export default function App() {
 
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/learn" element={<Learn />} />
           <Route path="/lesson/:lessonId" element={<LessonPage />} />
           <Route path="/progress" element={<Progress />} />
+          <Route path="/callback" element={<Callback />} />
         </Routes>
       </BrowserRouter>
     </ProgressProvider>

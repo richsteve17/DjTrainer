@@ -16,10 +16,17 @@ export default function Navbar({ onOverlayToggle, overlayMode }) {
 
         <div className="flex items-center gap-3">
           <Link
+            to="/learn"
+            className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition-all ${location.pathname === '/learn' ? 'border-dj-accent text-dj-neon bg-violet-950' : 'border-dj-border text-dj-muted hover:border-dj-accent hover:text-dj-text'}`}
+          >
+            🎛️ djay Guide
+          </Link>
+
+          <Link
             to="/progress"
             className={`text-xs font-semibold transition-colors ${location.pathname === '/progress' ? 'text-dj-neon' : 'text-dj-muted hover:text-dj-text'}`}
           >
-            {percentage}% done
+            {percentage}%
           </Link>
 
           <button

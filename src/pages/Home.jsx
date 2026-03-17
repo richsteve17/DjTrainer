@@ -44,20 +44,28 @@ export default function Home() {
         </div>
       )}
 
-      {/* Quick start tip */}
-      {completedCount === 0 && (
-        <div className="rounded-xl border border-dj-accent bg-violet-950/30 p-4 mb-6">
-          <div className="flex gap-3">
-            <span className="text-xl">💡</span>
-            <div>
-              <p className="text-sm font-semibold text-dj-text mb-1">How to use this app</p>
-              <p className="text-xs text-dj-muted leading-relaxed">
-                Open DJ Trainer on your phone or a second screen <strong>while</strong> Serato or djay is open. Read a lesson, then immediately try it in your app. Tap <strong>⊟ Overlay</strong> in the top-right for a compact floating view.
-              </p>
-            </div>
+      {/* Interactive djay guide - primary CTA */}
+      <Link
+        to="/learn"
+        className="block rounded-xl border border-dj-accent bg-violet-950/40 p-5 mb-6 hover:bg-violet-950/60 transition-colors group"
+      >
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
+            style={{ background: '#7c3aed22', border: '1px solid #7c3aed44' }}
+          >
+            🎛️
           </div>
+          <div className="flex-1">
+            <div className="font-bold text-dj-text text-sm mb-1 group-hover:text-dj-neon transition-colors">
+              Interactive djay Guide
+            </div>
+            <p className="text-xs text-dj-muted leading-relaxed">
+              A replica of djay's interface. Tap any control to learn what it does — no switching back and forth.
+            </p>
+          </div>
+          <span className="text-dj-muted group-hover:text-dj-neon text-lg">→</span>
         </div>
-      )}
+      </Link>
 
       {/* Modules */}
       <div className="space-y-6">
