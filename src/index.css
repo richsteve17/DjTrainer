@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body {
+    @apply bg-dj-bg text-dj-text;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #12121a;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2a3d;
+    border-radius: 2px;
+  }
+}
+
+@layer utilities {
+  .neon-border {
+    border: 1px solid #7c3aed;
+    box-shadow: 0 0 8px rgba(124, 58, 237, 0.4);
+  }
+
+  .neon-text {
+    color: #a855f7;
+    text-shadow: 0 0 10px rgba(168, 85, 247, 0.6);
+  }
+
+  .glass {
+    background: rgba(26, 26, 38, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .waveform-bar {
+    animation: waveform 1.2s ease-in-out infinite;
+  }
+  .waveform-bar:nth-child(2) { animation-delay: 0.15s; }
+  .waveform-bar:nth-child(3) { animation-delay: 0.3s; }
+  .waveform-bar:nth-child(4) { animation-delay: 0.45s; }
+  .waveform-bar:nth-child(5) { animation-delay: 0.6s; }
+}
+
+/* Overlay window dragging */
+.overlay-drag-handle {
+  cursor: grab;
+  user-select: none;
+}
+.overlay-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Vinyl spin animation */
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.vinyl-spinning {
+  animation: vinyl-spin 2s linear infinite;
+}
+.vinyl-paused {
+  animation-play-state: paused;
+}
+
+/* Waveform bars */
+@keyframes waveform {
+  0%, 100% { transform: scaleY(0.3); }
+  50% { transform: scaleY(1); }
+}
+
+/* Neon pulse */
+@keyframes pulse_neon {
+  0%, 100% { box-shadow: 0 0 5px #a855f7, 0 0 10px #a855f7; }
+  50% { box-shadow: 0 0 20px #a855f7, 0 0 40px #a855f7; }
+}
