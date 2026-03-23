@@ -175,153 +175,153 @@ export default function DJMixer() {
     <div className="fixed inset-0 flex flex-col overflow-hidden" style={{ background: '#1c1c1e', color: '#fff' }}>
 
       {/* ── TOP HEADER BAR ── */}
-      <div className="flex items-stretch shrink-0" style={{ background: '#2c2c2e', height: 72 }}>
-        {/* Deck A info */}
+      <div className="flex items-stretch shrink-0" style={{ background: '#2c2c2e', height: 64 }}>
         <TrackHeader deck={deckA} deckId="A" />
-
-        {/* Center logo */}
-        <div className="flex flex-col items-center justify-center px-3 shrink-0">
+        <div className="flex flex-col items-center justify-center px-2 shrink-0">
           <div
-            className="w-9 h-9 rounded-full flex items-center justify-center"
-            style={{ background: '#2c2c2e', border: '2px solid #555', boxShadow: '0 0 0 1px #ffd60a33' }}
+            className="w-8 h-8 rounded-full flex items-center justify-center"
+            style={{ background: '#2c2c2e', border: '2px solid #555' }}
           >
-            <span style={{ fontSize: 18 }}>⚡</span>
+            <span style={{ fontSize: 16 }}>⚡</span>
           </div>
         </div>
-
-        {/* Deck B info (mirrored) */}
         <TrackHeader deck={deckB} deckId="B" mirrored />
       </div>
 
       {/* ── WAVEFORM STRIP ── */}
-      <div className="flex shrink-0" style={{ height: 32, background: '#111', borderBottom: '1px solid #333' }}>
+      <div className="flex shrink-0" style={{ height: 28, background: '#111', borderBottom: '1px solid #333' }}>
         <div className="flex-1 border-r border-gray-700">
           <WaveformCanvas
-            buffer={deckA.buffer}
-            currentTime={deckA.currentTime}
-            duration={deckA.duration}
-            color={DECK_COLORS.A}
-            height={32}
-            onClick={(t) => handleSeek('A', t)}
+            buffer={deckA.buffer} currentTime={deckA.currentTime} duration={deckA.duration}
+            color={DECK_COLORS.A} height={28} onClick={(t) => handleSeek('A', t)}
           />
         </div>
         <div className="flex-1">
           <WaveformCanvas
-            buffer={deckB.buffer}
-            currentTime={deckB.currentTime}
-            duration={deckB.duration}
-            color={DECK_COLORS.B}
-            height={32}
-            onClick={(t) => handleSeek('B', t)}
+            buffer={deckB.buffer} currentTime={deckB.currentTime} duration={deckB.duration}
+            color={DECK_COLORS.B} height={28} onClick={(t) => handleSeek('B', t)}
           />
         </div>
       </div>
 
-      {/* ── MAIN DECK AREA ── */}
-      <div className="flex flex-1 min-h-0">
+      {/* ══════════════════════════════════════════════
+          DESKTOP MAIN AREA  (md and up — side by side)
+          ══════════════════════════════════════════════ */}
+      <div className="hidden md:flex flex-1 min-h-0">
+        <DeckSideControls deckId="A" deck={deckA}
+          onTempo={(r) => handleTempo('A', r)} onEQ={(b, d) => handleEQ('A', b, d)} onSync={() => handleSync('A')} />
 
-        {/* Deck A left controls */}
-        <DeckSideControls
-          deckId="A"
-          deck={deckA}
-          onTempo={(rate) => handleTempo('A', rate)}
-          onEQ={(band, db) => handleEQ('A', band, db)}
-          onSync={() => handleSync('A')}
-        />
-
-        {/* Main content: turntables or waveform view */}
         <div className="flex flex-1 min-w-0">
           {viewMode === 'turntable' ? (
             <>
-              {/* Deck A turntable */}
               <div className="flex-1 flex items-center justify-center p-2 min-w-0">
-                <TurntableArea
-                  deckId="A"
-                  deck={deckA}
-                  onLoad={(file) => loadTrack('A', file)}
-                  labelColor={LABEL_COLORS.A}
-                />
+                <TurntableArea deckId="A" deck={deckA} onLoad={(f) => loadTrack('A', f)} labelColor={LABEL_COLORS.A} />
               </div>
-
-              {/* Center controls */}
               <CenterControls viewMode={viewMode} onViewChange={setViewMode} />
-
-              {/* Deck B turntable */}
               <div className="flex-1 flex items-center justify-center p-2 min-w-0">
-                <TurntableArea
-                  deckId="B"
-                  deck={deckB}
-                  onLoad={(file) => loadTrack('B', file)}
-                  labelColor={LABEL_COLORS.B}
-                />
+                <TurntableArea deckId="B" deck={deckB} onLoad={(f) => loadTrack('B', f)} labelColor={LABEL_COLORS.B} />
               </div>
             </>
           ) : (
             <>
-              {/* Deck A zoomed waveform */}
               <div className="flex-1 flex flex-col min-w-0 border-r border-gray-800">
-                <ZoomedWaveform
-                  deck={deckA}
-                  color={DECK_COLORS.A}
-                  deckId="A"
-                  onSeek={(t) => handleSeek('A', t)}
-                  onLoad={(file) => loadTrack('A', file)}
-                />
+                <ZoomedWaveform deck={deckA} color={DECK_COLORS.A} deckId="A"
+                  onSeek={(t) => handleSeek('A', t)} onLoad={(f) => loadTrack('A', f)} />
               </div>
-
-              {/* Center controls */}
               <CenterControls viewMode={viewMode} onViewChange={setViewMode} />
-
-              {/* Deck B zoomed waveform */}
               <div className="flex-1 flex flex-col min-w-0">
-                <ZoomedWaveform
-                  deck={deckB}
-                  color={DECK_COLORS.B}
-                  deckId="B"
-                  onSeek={(t) => handleSeek('B', t)}
-                  onLoad={(file) => loadTrack('B', file)}
-                />
+                <ZoomedWaveform deck={deckB} color={DECK_COLORS.B} deckId="B"
+                  onSeek={(t) => handleSeek('B', t)} onLoad={(f) => loadTrack('B', f)} />
               </div>
             </>
           )}
         </div>
 
-        {/* Deck B right controls */}
-        <DeckSideControls
-          deckId="B"
-          deck={deckB}
-          onTempo={(rate) => handleTempo('B', rate)}
-          onEQ={(band, db) => handleEQ('B', band, db)}
-          onSync={() => handleSync('B')}
-        />
+        <DeckSideControls deckId="B" deck={deckB}
+          onTempo={(r) => handleTempo('B', r)} onEQ={(b, d) => handleEQ('B', b, d)} onSync={() => handleSync('B')} />
       </div>
 
-      {/* ── BOTTOM TRANSPORT BAR ── */}
-      <div
-        className="flex items-center shrink-0 px-3 gap-2"
-        style={{ height: 72, background: '#2c2c2e', borderTop: '1px solid #3a3a3c' }}
-      >
-        {/* Deck A transport */}
+      {/* DESKTOP BOTTOM BAR */}
+      <div className="hidden md:flex items-center shrink-0 px-3 gap-2"
+        style={{ height: 72, background: '#2c2c2e', borderTop: '1px solid #3a3a3c' }}>
         <PlayButton isPlaying={deckA.isPlaying} onClick={() => togglePlay('A')} disabled={!deckA.buffer} />
         <TransportButtons deckId="A" deck={deckA} onFX={() => openFX('A')} />
-
-        {/* Crossfader */}
         <div className="flex-1 flex items-center gap-2 px-2">
           <Crossfader value={crossfader} onChange={handleCrossfader} />
         </div>
-
-        {/* Sync/automix button */}
-        <button
-          className="w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-white"
+        <button className="w-8 h-8 rounded-full flex items-center justify-center"
           style={{ background: '#3a3a3c' }}
-          onClick={() => setActivePanel(p => p === 'coach' ? null : 'coach')}
-          title="Coach / Learn"
-        >
+          onClick={() => setActivePanel(p => p === 'coach' ? null : 'coach')}>
           <span style={{ fontSize: 14 }}>🎓</span>
         </button>
-
-        {/* Deck B transport */}
         <TransportButtons deckId="B" deck={deckB} onFX={() => openFX('B')} mirrored />
+        <PlayButton isPlaying={deckB.isPlaying} onClick={() => togglePlay('B')} disabled={!deckB.buffer} />
+      </div>
+
+      {/* ══════════════════════════════════════════════
+          MOBILE MAIN AREA  (below md — stacked decks)
+          ══════════════════════════════════════════════ */}
+      <div className="flex md:hidden flex-1 flex-col min-h-0">
+
+        {/* View toggle row */}
+        <div className="flex items-center justify-center gap-2 shrink-0 py-1"
+          style={{ background: '#1c1c1e', borderBottom: '1px solid #2c2c2e' }}>
+          <button onClick={() => setViewMode('turntable')}
+            className="px-3 py-1 rounded text-xs font-medium"
+            style={{ background: viewMode === 'turntable' ? '#0a84ff' : '#3a3a3c', color: '#fff' }}>
+            ◉ Vinyl
+          </button>
+          <button onClick={() => setViewMode('waveform')}
+            className="px-3 py-1 rounded text-xs font-medium"
+            style={{ background: viewMode === 'waveform' ? '#0a84ff' : '#3a3a3c', color: '#fff' }}>
+            ≋ Wave
+          </button>
+          <button onClick={() => setActivePanel(p => p === 'fx' ? null : 'fx')}
+            className="px-3 py-1 rounded text-xs font-medium"
+            style={{ background: activePanel === 'fx' ? '#0a84ff' : '#3a3a3c', color: '#fff' }}>
+            FX
+          </button>
+        </div>
+
+        {/* Deck A (top half) */}
+        <div className="flex-1 flex flex-col min-h-0 border-b" style={{ borderColor: '#333' }}>
+          <MobileDeckControls deckId="A" deck={deckA}
+            onSync={() => handleSync('A')} onTempo={(r) => handleTempo('A', r)}
+            onLoad={(f) => loadTrack('A', f)} />
+          <div className="flex-1 min-h-0">
+            {viewMode === 'turntable'
+              ? <TurntableArea deckId="A" deck={deckA} onLoad={(f) => loadTrack('A', f)} labelColor={LABEL_COLORS.A} />
+              : <ZoomedWaveform deck={deckA} color={DECK_COLORS.A} deckId="A"
+                  onSeek={(t) => handleSeek('A', t)} onLoad={(f) => loadTrack('A', f)} />}
+          </div>
+        </div>
+
+        {/* Deck B (bottom half) */}
+        <div className="flex-1 flex flex-col min-h-0">
+          <MobileDeckControls deckId="B" deck={deckB}
+            onSync={() => handleSync('B')} onTempo={(r) => handleTempo('B', r)}
+            onLoad={(f) => loadTrack('B', f)} />
+          <div className="flex-1 min-h-0">
+            {viewMode === 'turntable'
+              ? <TurntableArea deckId="B" deck={deckB} onLoad={(f) => loadTrack('B', f)} labelColor={LABEL_COLORS.B} />
+              : <ZoomedWaveform deck={deckB} color={DECK_COLORS.B} deckId="B"
+                  onSeek={(t) => handleSeek('B', t)} onLoad={(f) => loadTrack('B', f)} />}
+          </div>
+        </div>
+      </div>
+
+      {/* MOBILE BOTTOM BAR */}
+      <div className="flex md:hidden items-center shrink-0 gap-3 px-3"
+        style={{ height: 64, background: '#2c2c2e', borderTop: '1px solid #3a3a3c' }}>
+        <PlayButton isPlaying={deckA.isPlaying} onClick={() => togglePlay('A')} disabled={!deckA.buffer} />
+        <div className="flex-1 flex items-center">
+          <Crossfader value={crossfader} onChange={handleCrossfader} />
+        </div>
+        <button className="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
+          style={{ background: '#3a3a3c' }}
+          onClick={() => setActivePanel(p => p === 'coach' ? null : 'coach')}>
+          <span style={{ fontSize: 14 }}>🎓</span>
+        </button>
         <PlayButton isPlaying={deckB.isPlaying} onClick={() => togglePlay('B')} disabled={!deckB.buffer} />
       </div>
 
@@ -375,6 +375,81 @@ function TrackHeader({ deck, deckId, mirrored = false }) {
   )
 }
 
+// ─── Mobile per-deck controls strip ───────────────────────────────────────
+function MobileDeckControls({ deckId, deck, onSync, onTempo, onLoad }) {
+  const inputRef = useRef(null)
+  const color = DECK_COLORS[deckId]
+  const effectiveBPM = deck.bpm ? (deck.bpm * deck.tempo).toFixed(1) : null
+  const pct = (rate) => {
+    const p = (rate - 1) * 100
+    return `${p >= 0 ? '+' : ''}${p.toFixed(1)}%`
+  }
+
+  return (
+    <div
+      className="flex items-center gap-2 px-3 shrink-0"
+      style={{ height: 44, background: '#242426', borderBottom: '1px solid #1c1c1e' }}
+    >
+      {/* SYNC button */}
+      <button
+        onClick={onSync}
+        disabled={!deck.bpm}
+        className="shrink-0 px-2 py-1 rounded text-xs font-bold"
+        style={{
+          background: deck.synced ? '#0a84ff' : '#3a3a3c',
+          color: '#fff',
+          border: deck.synced ? '1px solid #0a84ff' : '1px solid #555',
+          boxShadow: deck.synced ? '0 0 6px rgba(10,132,255,0.5)' : 'none',
+          opacity: !deck.bpm ? 0.4 : 1,
+          minWidth: 48,
+        }}
+      >
+        SYNC
+      </button>
+
+      {/* BPM + tempo % */}
+      <div className="shrink-0 text-center" style={{ minWidth: 52 }}>
+        <div
+          className="text-sm font-bold tabular-nums leading-tight"
+          style={{ color: deck.synced ? '#0a84ff' : '#fff' }}
+        >
+          {deck.detecting ? '···' : effectiveBPM ?? '—'}
+        </div>
+        <div className="text-xs leading-tight" style={{ color: '#8e8e93' }}>
+          {pct(deck.tempo)}
+        </div>
+      </div>
+
+      {/* Horizontal tempo slider */}
+      <input
+        type="range"
+        min="0.5" max="1.5" step="0.005"
+        value={deck.tempo}
+        onChange={e => onTempo(parseFloat(e.target.value))}
+        className="flex-1"
+        style={{ accentColor: color, height: 20 }}
+      />
+
+      {/* Deck label + load */}
+      <button
+        onClick={() => inputRef.current?.click()}
+        className="shrink-0 text-xs px-2 py-1 rounded font-bold"
+        style={{ background: '#3a3a3c', color, border: `1px solid ${color}55` }}
+      >
+        {deck.name ? '↑' : `+ ${deckId}`}
+      </button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="audio/*,.mp3,.wav,.m4a,.aac,.flac"
+        className="hidden"
+        onChange={e => { const f = e.target.files?.[0]; if (f) onLoad(f); e.target.value = '' }}
+      />
+    </div>
+  )
+}
+
+// ─── Desktop per-deck side controls ────────────────────────────────────────
 function DeckSideControls({ deckId, deck, onTempo, onEQ, onSync }) {
   const tempoPercent = (rate) => {
     const pct = (rate - 1) * 100
