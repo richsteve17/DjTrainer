@@ -4,6 +4,7 @@ import { useAudioEngine } from '../hooks/useAudioEngine'
 import Turntable from '../components/dj/Turntable'
 import WaveformCanvas from '../components/dj/WaveformCanvas'
 import { MODULES } from '../data/curriculum'
+import { detectBPM } from '../utils/bpmDetect'
 
 const DECK_COLORS = { A: '#e05555', B: '#55c878' }
 const LABEL_COLORS = { A: '#4a1010', B: '#0f3320' }
@@ -21,6 +22,8 @@ const INITIAL_DECK = {
   eqHigh: 0,
   albumArt: null,
   bpm: null,
+  synced: false,
+  detecting: false,
 }
 
 // Format seconds as M:SS
@@ -75,7 +78,6 @@ export default function DJMixer() {
     const setDeck = deckId === 'A' ? setDeckA : setDeckB
     try {
       const buffer = await engine.loadTrack(deckId, file)
-      // Strip file extension for display name
       const name = file.name.replace(/\.[^.]+$/, '')
       setDeck(d => ({
         ...d,
@@ -84,10 +86,43 @@ export default function DJMixer() {
         duration: buffer.duration,
         currentTime: 0,
         isPlaying: false,
+        bpm: null,
+        synced: false,
+        detecting: true,
       }))
+      // BPM detection is CPU-intensive — yield to the browser first
+      setTimeout(() => {
+        try {
+          const bpm = detectBPM(buffer)
+          setDeck(d => ({ ...d, bpm, detecting: false }))
+        } catch (err) {
+          console.error('BPM detection failed:', err)
+          setDeck(d => ({ ...d, detecting: false }))
+        }
+      }, 50)
     } catch (err) {
       console.error('Failed to load track:', err)
     }
+  }, [engine])
+
+  const handleSync = useCallback((deckId) => {
+    const thisDeck = deckId === 'A' ? deckARef.current : deckBRef.current
+    const masterDeck = deckId === 'A' ? deckBRef.current : deckARef.current
+    const setDeck = deckId === 'A' ? setDeckA : setDeckB
+
+    if (!thisDeck.bpm || !masterDeck.bpm) return
+
+    // Master's current effective BPM (its detected BPM × its tempo rate)
+    const masterEffectiveBPM = masterDeck.bpm * masterDeck.tempo
+
+    // The rate we need to apply to this deck so its effective BPM matches the master
+    const neededRate = masterEffectiveBPM / thisDeck.bpm
+
+    // Clamp to the range our tempo slider supports
+    const clampedRate = Math.max(0.5, Math.min(1.5, neededRate))
+
+    engine.setTempo(deckId, clampedRate)
+    setDeck(d => ({ ...d, tempo: clampedRate, synced: true }))
   }, [engine])
 
   const togglePlay = useCallback((deckId) => {
@@ -111,7 +146,7 @@ export default function DJMixer() {
   const handleTempo = useCallback((deckId, rate) => {
     const setDeck = deckId === 'A' ? setDeckA : setDeckB
     engine.setTempo(deckId, rate)
-    setDeck(d => ({ ...d, tempo: rate }))
+    setDeck(d => ({ ...d, tempo: rate, synced: false }))
   }, [engine])
 
   const handleEQ = useCallback((deckId, band, db) => {
@@ -191,6 +226,7 @@ export default function DJMixer() {
           deck={deckA}
           onTempo={(rate) => handleTempo('A', rate)}
           onEQ={(band, db) => handleEQ('A', band, db)}
+          onSync={() => handleSync('A')}
         />
 
         {/* Main content: turntables or waveform view */}
@@ -256,6 +292,7 @@ export default function DJMixer() {
           deck={deckB}
           onTempo={(rate) => handleTempo('B', rate)}
           onEQ={(band, db) => handleEQ('B', band, db)}
+          onSync={() => handleSync('B')}
         />
       </div>
 
@@ -338,10 +375,15 @@ function TrackHeader({ deck, deckId, mirrored = false }) {
   )
 }
 
-function DeckSideControls({ deckId, deck, onTempo, onEQ }) {
+function DeckSideControls({ deckId, deck, onTempo, onEQ, onSync }) {
   const tempoPercent = (rate) => {
     const pct = (rate - 1) * 100
     return `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`
+  }
+
+  // When user moves the tempo slider manually, clear sync lock
+  const handleTempoChange = (rate) => {
+    onTempo(rate)
   }
 
   return (
@@ -351,16 +393,33 @@ function DeckSideControls({ deckId, deck, onTempo, onEQ }) {
     >
       {/* SYNC button */}
       <button
-        className="px-3 py-1 rounded text-xs font-bold tracking-wider"
-        style={{ background: '#3a3a3c', color: '#fff', border: '1px solid #555' }}
+        onClick={onSync}
+        disabled={!deck.bpm}
+        className="px-3 py-1 rounded text-xs font-bold tracking-wider transition-all"
+        style={{
+          background: deck.synced ? '#0a84ff' : '#3a3a3c',
+          color: '#fff',
+          border: deck.synced ? '1px solid #0a84ff' : '1px solid #555',
+          boxShadow: deck.synced ? '0 0 8px rgba(10,132,255,0.6)' : 'none',
+          opacity: !deck.bpm ? 0.4 : 1,
+          cursor: !deck.bpm ? 'not-allowed' : 'pointer',
+        }}
+        title={!deck.bpm ? 'Load a track first' : deck.synced ? 'Synced to master' : 'Sync BPM to other deck'}
       >
         SYNC
       </button>
 
       {/* BPM display */}
       <div className="text-center mt-1">
-        <div className="text-lg font-bold tabular-nums leading-tight">
-          {deck.bpm ? deck.bpm.toFixed(1) : '—'}
+        <div
+          className="text-lg font-bold tabular-nums leading-tight"
+          style={{ color: deck.synced ? '#0a84ff' : '#fff' }}
+        >
+          {deck.detecting
+            ? '···'
+            : deck.bpm
+            ? (deck.bpm * deck.tempo).toFixed(1)
+            : '—'}
         </div>
         <div className="text-xs" style={{ color: '#8e8e93' }}>
           {tempoPercent(deck.tempo)}
@@ -377,7 +436,7 @@ function DeckSideControls({ deckId, deck, onTempo, onEQ }) {
             max="1.5"
             step="0.001"
             value={deck.tempo}
-            onChange={e => onTempo(parseFloat(e.target.value))}
+            onChange={e => handleTempoChange(parseFloat(e.target.value))}
             className="vertical-slider"
             style={{
               writingMode: 'vertical-lr',
